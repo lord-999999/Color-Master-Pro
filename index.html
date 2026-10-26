@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Color Master Pro</title>
+    <link rel="shortcut icon" href="shortcut icon.jpeg">
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        input[type="color"] {
+            width: 40vw;
+            height: 35vh;
+            position: fixed;
+            left: 30vw;
+            top: 5vh;
+            border: none;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            cursor: pointer;
+        }
+        button {
+            font-size: 110%;
+            font-family: 'Courier New', monospace;
+            background-color: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        button:hover {
+            background-color: #eee;
+        }
+        .get-color-btn {
+            width: 20vw;
+            height: 8vh;
+            position: fixed;
+            left: 40vw;
+            top: 43vh;
+        }
+        .store {
+            position: fixed;
+            left: 15%;
+            top: 55%;
+            width: 20%;
+            height: 8%;
+        }
+        .get {
+            position: fixed;
+            left: 65%;
+            top: 55%;
+            width: 20%;
+            height: 8%;
+        }
+        .clear {
+            position: fixed;
+            left: 40%;
+            top: 55%;
+            width: 20%;
+            height: 8%;
+        }
+        #div {
+            position: fixed;
+            left: 40%;
+            top: 66%;
+            width: 20vw;
+            height: 6vh;
+            background-color: #ededed;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #grey;
+            font-size: 120%;
+            text-align: center;
+            line-height: 6vh;
+            font-weight: bold;
+        }
+        #div2 {
+            position: fixed;
+            left: 30vw;
+            top: 75%;
+            background-color: #fff;
+            width: 40vw;
+            height: 15vh;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            font-size: 110%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        #storage {
+            position: fixed;
+            left: 75vw;
+            top: 5vh;
+            width: 18vw;
+            height: 6vh;
+            font-size: 14pt;
+            background-color: grey;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <input type="color" id="clr">
+    <button onclick="getColor();" class="get-color-btn">Get Color</button> 
+    
+    <button onclick="store();" class="store">Save</button> 
+    <button onclick="get();" class="get">Get</button> 
+    <button onclick="clearing();" class="clear">Clear colors?</button>
+
+    <div id="div">No Color Selected</div>
+    <textarea id="div2" placeholder="Your saved hex codes will load here..."></textarea>
+    <div id="storage">No action yet</div>
+
+<script>
+    // Keyboard shortcuts
+    window.addEventListener('keypress', (e) => {
+        if(e.key.toLowerCase() === 'd'){ clearing() } 
+        else if (e.key.toLowerCase() === 's'){ store() } 
+        else if (e.key.toLowerCase() === 'g'){ get() } 
+        else if (e.key.toLowerCase() === 'c'){ getColor() }
+        else if (e.key.toLowerCase() === 'enter'){ getColor() }
+    });
+
+    const div = document.getElementById("div");
+    const storage = document.getElementById("storage");
+    const div2 = document.getElementById("div2");
+    const elem = document.getElementById("clr");
+    
+    let colorArray = [];
+
+    // Setup Date Key
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0');
+    var yyyy = today.getFullYear();
+    today = mm + '/' + dd + '/' + yyyy;
+
+    function getColor() {
+        const value = elem.value;
+        
+        // Update display box text and colors
+        div.textContent = value;
+        div.style.backgroundColor = value;
+        
+        // Dynamic text color checking (invert view text contrast if background is dark/light)
+        div.style.color = (parseInt(value.replace('#',''), 16) > 0xffffff/2) ? '#000' : '#fff';
+        
+        storage.textContent = "Not Saved ⚠";
+        storage.style.color = "#220606";
+        storage.style.background = "#f91f1f";
+        storage.style.border = "2px solid #a50303";
+        
+        return value;
+    }
+
+    function store(){
+        const currentValue = div.textContent;
+        if(currentValue === "No Color Selected") {
+            alert("Please pick and 'Get' a color first.");
+            return;
+        }
+        
+        // Avoid adding duplicate entries continuously
+        if(!colorArray.includes(currentValue)){
+            colorArray.push(currentValue);
+        }
+        
+        localStorage.setItem(today, JSON.stringify(colorArray));
+        
+        storage.textContent = "Color saved 👍";
+        storage.style.color = "#200404";
+        storage.style.background = "#2ede17";
+        storage.style.border = "2px solid #2ede17";
+    }
+
+    function get(){
+        const storedColors = localStorage.getItem(today);
+        if (storedColors){
+            // Parse data back to array form and clean display spacing
+            const parsedColors = JSON.parse(storedColors);
+            colorArray = parsedColors; // Sync local tracker variable
+            div2.value = parsedColors.join(", ");
+        } else {
+            alert(`No history entries found for today (${today}).`);
+            div2.value = "";
+        }
+    }
+
+    function clearing() {
+        const checkStorage = localStorage.getItem(today);
+        if (checkStorage) {
+            if(confirm(`Are you sure you want to clear today's saved colors?`)) {
+                localStorage.removeItem(today);
+                colorArray = []; // clear current working array instance
+                div2.value = "";
+                div.textContent = "No Color Selected";
+                div.style.background = "#ededed";
+                div.style.color = "#000";
+                
+                storage.textContent = "Cleared 🗑";
+                storage.style.background = "grey";
+                storage.style.color = "white";
+                storage.style.border = "none";
+                alert(`All saved colors for ${today} have been cleared.`);
+            }
+        } else {
+            alert(`Nothing has been stored today on: ${today}`);
+        }
+    }
+</script>
+</body>
+</html>
